@@ -90,7 +90,8 @@ class SchemaWrongKeyError(SchemaError):
     """Error Should be raised when an unexpected key is detected within the
     data set being."""
 
-    pass
+    def __init__(self, *args, **kwargs):
+        super().__init__()
 
 
 class SchemaMissingKeyError(SchemaError):
