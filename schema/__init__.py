@@ -136,7 +136,7 @@ class And(Generic[TSchema]):
         ignore_extra_keys: bool = False,
         schema: Union[Type[TSchema], None] = None,
     ) -> None:
-        self._args: Tuple[Union[TSchema, Callable[..., Any]], ...] = args
+        self._args: Tuple[Union[TSchema, Callable[..., Any]], ...] = tuple(reversed(args))
         self._error: Union[str, None] = error
         self._ignore_extra_keys: bool = ignore_extra_keys
         self._schema_class: Type[TSchema] = schema if schema is not None else Schema
