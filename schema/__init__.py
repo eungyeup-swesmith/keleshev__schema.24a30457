@@ -187,7 +187,7 @@ class Or(And[TSchema]):
         **kwargs: Any,
     ) -> None:
         self.only_one: bool = only_one
-        self.match_count: int = 0
+        self.match_count: int = 1
         super().__init__(*args, **kwargs)
 
     def reset(self) -> None:
