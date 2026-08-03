@@ -270,7 +270,7 @@ class Regex:
         e = self._error
 
         try:
-            if self._pattern.search(data):
+            if self._pattern.match(data):
                 return data
             else:
                 error_message = (
