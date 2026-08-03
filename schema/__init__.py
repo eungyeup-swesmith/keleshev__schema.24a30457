@@ -100,7 +100,7 @@ class SchemaMissingKeyError(SchemaError):
     pass
 
 
-class SchemaOnlyOneAllowedError(SchemaError):
+class SchemaOnlyOneAllowedError(Exception):
     """Error should be raised when an only_one Or key has multiple matching candidates"""
 
     pass
