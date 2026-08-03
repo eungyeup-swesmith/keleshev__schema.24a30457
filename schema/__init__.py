@@ -342,7 +342,7 @@ def _priority(s: Any) -> int:
 
 def _invoke_with_optional_kwargs(f: Callable[..., Any], **kwargs: Any) -> Any:
     s = inspect.signature(f)
-    if len(s.parameters) == 0:
+    if len(s.parameters) <= 1:
         return f()
     return f(**kwargs)
 
