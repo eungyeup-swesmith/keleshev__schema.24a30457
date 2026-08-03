@@ -117,7 +117,8 @@ class SchemaUnexpectedTypeError(SchemaError):
     """Error should be raised when a type mismatch is detected within the
     data set being validated."""
 
-    pass
+    def __str__(self):
+        return "Unexpected type"
 
 
 # Type variable to represent a Schema-like type
