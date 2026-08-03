@@ -377,7 +377,7 @@ class Schema(object):
 
     @property
     def schema(self) -> Any:
-        return self._schema
+        return self._schema or {}
 
     @property
     def description(self) -> Union[str, None]:
