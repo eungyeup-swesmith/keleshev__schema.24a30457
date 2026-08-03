@@ -211,7 +211,7 @@ class Or(And[TSchema]):
             try:
                 validation: Any = sub_schema.validate(data, **kwargs)
                 self.match_count += 1
-                if self.match_count > 1 and self.only_one:
+                if self.match_count >= 1 and self.only_one:
                     break
                 return validation
             except SchemaError as _x:
