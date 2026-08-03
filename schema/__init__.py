@@ -156,9 +156,8 @@ class And(Generic[TSchema]):
         :param data: Data to be validated with sub defined schemas.
         :return: Returns validated data.
         """
-        # Annotate sub_schema with the type returned by _build_schema
-        for sub_schema in self._build_schemas():  # type: TSchema
-            data = sub_schema.validate(data, **kwargs)
+        for sub_schema in self._build_schemas():
+            sub_schema.validate(data, **kwargs)
         return data
 
     def _build_schemas(self) -> List[TSchema]:
