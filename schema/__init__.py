@@ -442,16 +442,14 @@ class Schema(object):
         if flavor == DICT:
             exitstack = ExitStack()
             data = Schema(dict, error=e).validate(data, **kwargs)
-            new: Dict = type(data)()  # new - is a dict of the validated values
-            coverage: Set = set()  # matched schema keys
-            # for each key and value find a schema entry matching them, if any
+            new: Dict = type(data)()
+            coverage: Set = set()
             sorted_skeys = sorted(s, key=self._dict_key_priority)
             for skey in sorted_skeys:
                 if hasattr(skey, "reset"):
                     exitstack.callback(skey.reset)
 
             with exitstack:
-                # Evaluate dictionaries last
                 data_items = sorted(
                     data.items(), key=lambda value: isinstance(value[1], dict)
                 )
@@ -464,14 +462,6 @@ class Schema(object):
                             pass
                         else:
                             if isinstance(skey, Hook):
-                                # As the content of the value makes little sense for
-                                # keys with a hook, we reverse its meaning:
-                                # we will only call the handler if the value does match
-                                # In the case of the forbidden key hook,
-                                # we will raise the SchemaErrorForbiddenKey exception
-                                # on match, allowing for excluding a key only if its
-                                # value has a certain type, and allowing Forbidden to
-                                # work well in combination with Optional.
                                 try:
                                     nvalue = Schema(svalue, error=e).validate(
                                         value, **kwargs
@@ -493,7 +483,7 @@ class Schema(object):
                                     )
                                 else:
                                     new[nkey] = nvalue
-                                    coverage.add(skey)
+                                    coverage.add(nkey)
                                     break
             required = set(k for k in s if not self._is_optional_type(k))
             if not required.issubset(coverage):
@@ -518,7 +508,6 @@ class Schema(object):
                 message = self._prepend_schema_name(message)
                 raise SchemaWrongKeyError(message, e.format(data) if e else None)
 
-            # Apply default-having optionals that haven't been used:
             defaults = (
                 set(k for k in s if isinstance(k, Optional) and hasattr(k, "default"))
                 - coverage
