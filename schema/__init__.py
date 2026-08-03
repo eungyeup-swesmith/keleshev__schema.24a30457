@@ -147,7 +147,7 @@ class And(Generic[TSchema]):
     @property
     def args(self) -> Tuple[Union[TSchema, Callable[..., Any]], ...]:
         """The provided parameters"""
-        return self._args
+        return self._args[1:]
 
     def validate(self, data: Any, **kwargs: Any) -> Any:
         """
