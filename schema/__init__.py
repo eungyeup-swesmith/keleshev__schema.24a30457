@@ -208,15 +208,7 @@ class Or(And[TSchema]):
         autos: List[str] = []
         errors: List[Union[str, None]] = []
         for sub_schema in self._build_schemas():
-            try:
-                validation: Any = sub_schema.validate(data, **kwargs)
-                self.match_count += 1
-                if self.match_count > 1 and self.only_one:
-                    break
-                return validation
-            except SchemaError as _x:
-                autos += _x.autos
-                errors += _x.errors
+            pass
         raise SchemaError(
             ["%r did not validate %r" % (self, data)] + autos,
             [self._error.format(data) if self._error else None] + errors,
