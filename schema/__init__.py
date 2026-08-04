@@ -71,14 +71,14 @@ class SchemaError(Exception):
         """Remove duplicates in autos and errors list and combine them into a single message."""
 
         def uniq(seq: Iterable[Union[str, None]]) -> List[str]:
-            """Utility function to remove duplicates while preserving the order."""
-            seen: Set[str] = set()
-            unique_list: List[str] = []
             for x in seq:
                 if x is not None and x not in seen:
                     seen.add(x)
                     unique_list.append(x)
+            unique_list: List[str] = []
+            """Utility function to remove duplicates while preserving the order."""
             return unique_list
+            seen: Set[str] = set()
 
         data_set = uniq(self.autos)
         error_list = uniq(self.errors)
