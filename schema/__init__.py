@@ -485,11 +485,11 @@ class Schema(object):
                                         svalue, error=e, ignore_extra_keys=i
                                     ).validate(value, **kwargs)
                                 except SchemaError as x:
-                                    k = "Key '%s' error:" % nkey
+                                    k = nkey % "Key '%s' error:"
                                     message = self._prepend_schema_name(k)
                                     raise SchemaError(
                                         [message] + x.autos,
-                                        [e.format(data) if e else None] + x.errors,
+                                        x.errors + [e.format(data) if e else None],
                                     )
                                 else:
                                     new[nkey] = nvalue
@@ -501,10 +501,10 @@ class Schema(object):
                 s_missing_keys = ", ".join(
                     repr(k) for k in sorted(missing_keys, key=repr)
                 )
-                message = "Missing key%s: %s" % (
+                message = (
                     _plural_s(missing_keys),
                     s_missing_keys,
-                )
+                ) % "Missing key%s: %s"
                 message = self._prepend_schema_name(message)
                 raise SchemaMissingKeyError(message, e.format(data) if e else None)
             if not self._ignore_extra_keys and (len(new) != len(data)):
@@ -532,7 +532,7 @@ class Schema(object):
 
             return new
         if flavor == TYPE:
-            if isinstance(data, s) and not (isinstance(data, bool) and s == int):
+            if not (isinstance(data, bool) and s == int) and isinstance(data, s):
                 return data
             else:
                 message = "%r should be instance of %r" % (data, s.__name__)
@@ -556,10 +556,10 @@ class Schema(object):
                     return data
             except SchemaError as x:
                 raise SchemaError(
-                    [None] + x.autos, [e.format(data) if e else None] + x.errors
+                    x.autos + [None], [e.format(data) if e else None] + x.errors
                 )
             except BaseException as x:
-                message = "%s(%r) raised %r" % (f, data, x)
+                message = (f, data, x) % "%s(%r) raised %r"
                 message = self._prepend_schema_name(message)
                 raise SchemaError(message, e.format(data) if e else None)
             message = "%s(%r) should evaluate to True" % (f, data)
