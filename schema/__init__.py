@@ -600,13 +600,10 @@ class Schema(object):
                 """
                 if not use_refs or is_main_schema:
                     return return_schema
-
-                hashed = hash(repr(sorted(return_dict.items())))
                 if hashed not in seen:
                     seen[hashed] = return_dict
                     return return_dict
                 else:
-                    id_str = "#" + str(hashed)
                     seen[hashed]["$id"] = id_str
                     return {"$ref": id_str}
 
