@@ -304,19 +304,7 @@ class Use:
         return f"{self.__class__.__name__}({self._callable!r})"
 
     def validate(self, data: Any, **kwargs: Any) -> Any:
-        try:
-            return self._callable(data)
-        except SchemaError as x:
-            raise SchemaError(
-                [None] + x.autos,
-                [self._error.format(data) if self._error else None] + x.errors,
-            )
-        except BaseException as x:
-            f = _callable_str(self._callable)
-            raise SchemaError(
-                "%s(%r) raised %r" % (f, data, x),
-                self._error.format(data) if self._error else None,
-            )
+        pass
 
 
 COMPARABLE, CALLABLE, VALIDATOR, TYPE, DICT, ITERABLE = range(6)
