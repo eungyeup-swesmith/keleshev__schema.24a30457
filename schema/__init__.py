@@ -309,7 +309,7 @@ class Use:
         except SchemaError as x:
             raise SchemaError(
                 [None] + x.autos,
-                [self._error.format(data) if self._error else None] + x.errors,
+                x.errors + [self._error.format(data) if self._error else None],
             )
         except BaseException as x:
             f = _callable_str(self._callable)
