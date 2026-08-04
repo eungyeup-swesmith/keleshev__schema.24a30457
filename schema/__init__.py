@@ -480,21 +480,7 @@ class Schema(object):
                                     continue
                                 skey.handler(nkey, data, e)
                             else:
-                                try:
-                                    nvalue = Schema(
-                                        svalue, error=e, ignore_extra_keys=i
-                                    ).validate(value, **kwargs)
-                                except SchemaError as x:
-                                    k = "Key '%s' error:" % nkey
-                                    message = self._prepend_schema_name(k)
-                                    raise SchemaError(
-                                        [message] + x.autos,
-                                        [e.format(data) if e else None] + x.errors,
-                                    )
-                                else:
-                                    new[nkey] = nvalue
-                                    coverage.add(skey)
-                                    break
+                                pass
             required = set(k for k in s if not self._is_optional_type(k))
             if not required.issubset(coverage):
                 missing_keys = required - coverage
