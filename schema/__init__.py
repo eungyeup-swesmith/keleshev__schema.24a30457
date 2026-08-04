@@ -392,15 +392,6 @@ class Schema(object):
         return self._ignore_extra_keys
 
     @staticmethod
-    def _dict_key_priority(s) -> float:
-        """Return priority for a given key object."""
-        if isinstance(s, Hook):
-            return _priority(s._schema) - 0.5
-        if isinstance(s, Optional):
-            return _priority(s._schema) + 0.5
-        return _priority(s)
-
-    @staticmethod
     def _is_optional_type(s: Any) -> bool:
         """Return True if the given key is optional (does not have to be found)"""
         return any(isinstance(s, optional_type) for optional_type in [Optional, Hook])
