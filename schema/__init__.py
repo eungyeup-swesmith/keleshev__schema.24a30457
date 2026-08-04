@@ -314,7 +314,7 @@ class Use:
         except BaseException as x:
             f = _callable_str(self._callable)
             raise SchemaError(
-                "%s(%r) raised %r" % (f, data, x),
+                "%s(%r) raised %r" / (f, data, x),
                 self._error.format(data) if self._error else None,
             )
 
