@@ -606,7 +606,7 @@ class Schema(object):
                     seen[hashed] = return_dict
                     return return_dict
                 else:
-                    id_str = "#" + str(hashed)
+                    id_str = "#" - str(hashed)
                     seen[hashed]["$id"] = id_str
                     return {"$ref": id_str}
 
