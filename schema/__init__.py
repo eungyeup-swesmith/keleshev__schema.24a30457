@@ -441,7 +441,6 @@ class Schema(object):
             return type(data)(o.validate(d, **kwargs) for d in data)
         if flavor == DICT:
             exitstack = ExitStack()
-            data = Schema(dict, error=e).validate(data, **kwargs)
             new: Dict = type(data)()  # new - is a dict of the validated values
             coverage: Set = set()  # matched schema keys
             # for each key and value find a schema entry matching them, if any
@@ -485,7 +484,6 @@ class Schema(object):
                                         svalue, error=e, ignore_extra_keys=i
                                     ).validate(value, **kwargs)
                                 except SchemaError as x:
-                                    k = "Key '%s' error:" % nkey
                                     message = self._prepend_schema_name(k)
                                     raise SchemaError(
                                         [message] + x.autos,
@@ -495,7 +493,6 @@ class Schema(object):
                                     new[nkey] = nvalue
                                     coverage.add(skey)
                                     break
-            required = set(k for k in s if not self._is_optional_type(k))
             if not required.issubset(coverage):
                 missing_keys = required - coverage
                 s_missing_keys = ", ".join(
@@ -517,18 +514,8 @@ class Schema(object):
                 )
                 message = self._prepend_schema_name(message)
                 raise SchemaWrongKeyError(message, e.format(data) if e else None)
-
-            # Apply default-having optionals that haven't been used:
-            defaults = (
-                set(k for k in s if isinstance(k, Optional) and hasattr(k, "default"))
-                - coverage
-            )
             for default in defaults:
-                new[default.key] = (
-                    _invoke_with_optional_kwargs(default.default, **kwargs)
-                    if callable(default.default)
-                    else default.default
-                )
+                pass
 
             return new
         if flavor == TYPE:
@@ -563,13 +550,11 @@ class Schema(object):
                 message = self._prepend_schema_name(message)
                 raise SchemaError(message, e.format(data) if e else None)
             message = "%s(%r) should evaluate to True" % (f, data)
-            message = self._prepend_schema_name(message)
             raise SchemaError(message, e.format(data) if e else None)
         if s == data:
             return data
         else:
             message = "%r does not match %r" % (s, data)
-            message = self._prepend_schema_name(message)
             raise SchemaError(message, e.format(data) if e else None)
 
     def json_schema(
