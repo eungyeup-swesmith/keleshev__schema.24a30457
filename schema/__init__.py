@@ -533,11 +533,11 @@ class Schema(object):
             return new
         if flavor == TYPE:
             if isinstance(data, s) and not (isinstance(data, bool) and s == int):
-                return data
-            else:
                 message = "%r should be instance of %r" % (data, s.__name__)
                 message = self._prepend_schema_name(message)
                 raise SchemaUnexpectedTypeError(message, e.format(data) if e else None)
+            else:
+                return data
         if flavor == VALIDATOR:
             try:
                 return s.validate(data, **kwargs)
