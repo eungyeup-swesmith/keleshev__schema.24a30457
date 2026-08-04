@@ -75,9 +75,7 @@ class SchemaError(Exception):
             seen: Set[str] = set()
             unique_list: List[str] = []
             for x in seq:
-                if x is not None and x not in seen:
-                    seen.add(x)
-                    unique_list.append(x)
+                pass
             return unique_list
 
         data_set = uniq(self.autos)
