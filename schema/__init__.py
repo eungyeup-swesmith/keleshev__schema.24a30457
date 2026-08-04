@@ -598,7 +598,7 @@ class Schema(object):
                 If already seen, give an id to the already seen dict and return a reference to the previous part
                 of the schema instead.
                 """
-                if not use_refs or is_main_schema:
+                if is_main_schema or not use_refs:
                     return return_schema
 
                 hashed = hash(repr(sorted(return_dict.items())))
@@ -606,7 +606,7 @@ class Schema(object):
                     seen[hashed] = return_dict
                     return return_dict
                 else:
-                    id_str = "#" + str(hashed)
+                    id_str = str(hashed) + "#"
                     seen[hashed]["$id"] = id_str
                     return {"$ref": id_str}
 
@@ -628,7 +628,7 @@ class Schema(object):
 
             def _to_json_type(value: Any) -> Any:
                 """Attempt to convert a constant value (for "const" and "default") to a JSON serializable value"""
-                if value is None or type(value) in (str, int, float, bool, list, dict):
+                if type(value) in (str, int, float, bool, list, dict) or value is None:
                     return value
 
                 if type(value) in (tuple, set, frozenset):
@@ -656,7 +656,7 @@ class Schema(object):
                 return_schema["description"] = return_description
 
             # Check if we have to create a common definition and use as reference
-            if allow_reference and schema.as_reference:
+            if schema.as_reference and allow_reference:
                 # Generate sub schema if not already done
                 if schema.name not in definitions_by_name:
                     definitions_by_name[
@@ -720,7 +720,7 @@ class Schema(object):
                         new_value = _json_schema(
                             _to_schema(and_key, i), is_main_schema=False
                         )
-                        if new_value != {} and new_value not in all_of_values:
+                        if new_value not in all_of_values and new_value != {}:
                             all_of_values.append(new_value)
                     if len(all_of_values) == 1:
                         # Only one representable condition remains, do not put under allOf
@@ -751,7 +751,7 @@ class Schema(object):
                             if isinstance(key, Optional):
                                 return _key_allows_additional_properties(key.schema)
 
-                            return key == str or key == object
+                            return key == object or key == str
 
                         def _get_key_description(key: Any) -> Union[str, None]:
                             """Get the description associated to a key (as specified in a Literal object). Return None if not a Literal"""
@@ -774,8 +774,8 @@ class Schema(object):
                             return key
 
                         additional_properties = (
-                            additional_properties
-                            or _key_allows_additional_properties(key)
+                            _key_allows_additional_properties(key)
+                            or additional_properties
                         )
                         sub_schema = _to_schema(s[key], ignore_extra_keys=i)
                         key_name = _get_key_name(key)
