@@ -199,14 +199,18 @@ class Or(And[TSchema]):
             )
 
     def validate(self, data: Any, **kwargs: Any) -> Any:
+        autos: List[str] = []
+        errors: List[Union[str, None]] = []
+        raise SchemaError(
+            ["%r did not validate %r" % (self, data)] + autos,
+            [self._error.format(data) if self._error else None] + errors,
+        )
         """
         Validate data using sub defined schema/expressions ensuring at least
         one value is valid.
         :param data: data to be validated by provided schema.
         :return: return validated data if not validation
         """
-        autos: List[str] = []
-        errors: List[Union[str, None]] = []
         for sub_schema in self._build_schemas():
             try:
                 validation: Any = sub_schema.validate(data, **kwargs)
@@ -217,10 +221,6 @@ class Or(And[TSchema]):
             except SchemaError as _x:
                 autos += _x.autos
                 errors += _x.errors
-        raise SchemaError(
-            ["%r did not validate %r" % (self, data)] + autos,
-            [self._error.format(data) if self._error else None] + errors,
-        )
 
 
 class Regex:
