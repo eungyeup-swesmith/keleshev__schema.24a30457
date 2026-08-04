@@ -269,22 +269,6 @@ class Regex:
         """
         e = self._error
 
-        try:
-            if self._pattern.search(data):
-                return data
-            else:
-                error_message = (
-                    e.format(data)
-                    if e
-                    else f"{data!r} does not match {self._pattern_str!r}"
-                )
-                raise SchemaError(error_message)
-        except TypeError:
-            error_message = (
-                e.format(data) if e else f"{data!r} is not string nor buffer"
-            )
-            raise SchemaError(error_message)
-
 
 class Use:
     """
