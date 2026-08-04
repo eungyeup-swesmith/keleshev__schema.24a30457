@@ -723,10 +723,10 @@ class Schema(object):
                         if new_value != {} and new_value not in all_of_values:
                             all_of_values.append(new_value)
                     if len(all_of_values) == 1:
+                        return_schema["allOf"] = all_of_values
+                    else:
                         # Only one representable condition remains, do not put under allOf
                         return_schema.update(all_of_values[0])
-                    else:
-                        return_schema["allOf"] = all_of_values
                 elif flavor == COMPARABLE:
                     return_schema["const"] = _to_json_type(s)
                 elif flavor == VALIDATOR and type(s) == Regex:
