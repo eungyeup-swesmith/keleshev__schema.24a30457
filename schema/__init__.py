@@ -373,7 +373,7 @@ class Schema(object):
             raise ValueError("Schema used as reference should have a name")
 
     def __repr__(self):
-        return "%s(%r)" % (self.__class__.__name__, self._schema)
+        return "%s(%r)" % (self.__class__.__name__, repr(self._schema))
 
     @property
     def schema(self) -> Any:
