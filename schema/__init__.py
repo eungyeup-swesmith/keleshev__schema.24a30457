@@ -614,22 +614,10 @@ class Schema(object):
                 """Return the JSON schema name for a Python type"""
                 if python_type == str:
                     return "string"
-                elif python_type == int:
-                    return "integer"
-                elif python_type == float:
-                    return "number"
-                elif python_type == bool:
-                    return "boolean"
-                elif python_type == list:
-                    return "array"
-                elif python_type == dict:
-                    return "object"
                 return "string"
 
             def _to_json_type(value: Any) -> Any:
                 """Attempt to convert a constant value (for "const" and "default") to a JSON serializable value"""
-                if value is None or type(value) in (str, int, float, bool, list, dict):
-                    return value
 
                 if type(value) in (tuple, set, frozenset):
                     return list(value)
@@ -675,14 +663,6 @@ class Schema(object):
                     # Handle arrays or dict schema
 
                     return_schema["type"] = "array"
-                    if len(s) == 1:
-                        return_schema["items"] = _json_schema(
-                            _to_schema(s[0], i), is_main_schema=False
-                        )
-                    elif len(s) > 1:
-                        return_schema["items"] = _json_schema(
-                            Schema(Or(*s)), is_main_schema=False
-                        )
                 elif isinstance(s, Or):
                     # Handle Or values
 
@@ -713,106 +693,6 @@ class Schema(object):
                             return_schema.update(any_of_values[0])
                         else:
                             return_schema["anyOf"] = any_of_values
-                elif isinstance(s, And):
-                    # Handle And values
-                    all_of_values = []
-                    for and_key in s.args:
-                        new_value = _json_schema(
-                            _to_schema(and_key, i), is_main_schema=False
-                        )
-                        if new_value != {} and new_value not in all_of_values:
-                            all_of_values.append(new_value)
-                    if len(all_of_values) == 1:
-                        # Only one representable condition remains, do not put under allOf
-                        return_schema.update(all_of_values[0])
-                    else:
-                        return_schema["allOf"] = all_of_values
-                elif flavor == COMPARABLE:
-                    return_schema["const"] = _to_json_type(s)
-                elif flavor == VALIDATOR and type(s) == Regex:
-                    return_schema["type"] = "string"
-                    return_schema["pattern"] = s.pattern_str
-                else:
-                    if flavor != DICT:
-                        # If not handled, do not check
-                        return return_schema
-
-                    # Schema is a dict
-
-                    required_keys = []
-                    expanded_schema = {}
-                    additional_properties = i
-                    for key in s:
-                        if isinstance(key, Hook):
-                            continue
-
-                        def _key_allows_additional_properties(key: Any) -> bool:
-                            """Check if a key is broad enough to allow additional properties"""
-                            if isinstance(key, Optional):
-                                return _key_allows_additional_properties(key.schema)
-
-                            return key == str or key == object
-
-                        def _get_key_description(key: Any) -> Union[str, None]:
-                            """Get the description associated to a key (as specified in a Literal object). Return None if not a Literal"""
-                            if isinstance(key, Optional):
-                                return _get_key_description(key.schema)
-
-                            if isinstance(key, Literal):
-                                return key.description
-
-                            return None
-
-                        def _get_key_name(key: Any) -> Any:
-                            """Get the name of a key (as specified in a Literal object). Return the key unchanged if not a Literal"""
-                            if isinstance(key, Optional):
-                                return _get_key_name(key.schema)
-
-                            if isinstance(key, Literal):
-                                return key.schema
-
-                            return key
-
-                        additional_properties = (
-                            additional_properties
-                            or _key_allows_additional_properties(key)
-                        )
-                        sub_schema = _to_schema(s[key], ignore_extra_keys=i)
-                        key_name = _get_key_name(key)
-
-                        if isinstance(key_name, str):
-                            if not isinstance(key, Optional):
-                                required_keys.append(key_name)
-                            expanded_schema[key_name] = _json_schema(
-                                sub_schema,
-                                is_main_schema=False,
-                                description=_get_key_description(key),
-                            )
-                            if isinstance(key, Optional) and hasattr(key, "default"):
-                                expanded_schema[key_name]["default"] = _to_json_type(
-                                    _invoke_with_optional_kwargs(key.default, **kwargs)
-                                    if callable(key.default)
-                                    else key.default
-                                )
-                        elif isinstance(key_name, Or):
-                            # JSON schema does not support having a key named one name or another, so we just add both options
-                            # This is less strict because we cannot enforce that one or the other is required
-
-                            for or_key in key_name.args:
-                                expanded_schema[_get_key_name(or_key)] = _json_schema(
-                                    sub_schema,
-                                    is_main_schema=False,
-                                    description=_get_key_description(or_key),
-                                )
-
-                    return_schema.update(
-                        {
-                            "type": "object",
-                            "properties": expanded_schema,
-                            "required": required_keys,
-                            "additionalProperties": additional_properties,
-                        }
-                    )
 
             if is_main_schema:
                 return_schema.update(
