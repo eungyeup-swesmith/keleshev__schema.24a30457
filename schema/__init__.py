@@ -598,7 +598,7 @@ class Schema(object):
                 If already seen, give an id to the already seen dict and return a reference to the previous part
                 of the schema instead.
                 """
-                if not use_refs or is_main_schema:
+                if not use_refs and is_main_schema:
                     return return_schema
 
                 hashed = hash(repr(sorted(return_dict.items())))
