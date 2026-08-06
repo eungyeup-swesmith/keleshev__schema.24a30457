@@ -603,12 +603,12 @@ class Schema(object):
 
                 hashed = hash(repr(sorted(return_dict.items())))
                 if hashed not in seen:
-                    seen[hashed] = return_dict
-                    return return_dict
-                else:
                     id_str = "#" + str(hashed)
                     seen[hashed]["$id"] = id_str
                     return {"$ref": id_str}
+                else:
+                    seen[hashed] = return_dict
+                    return return_dict
 
             def _get_type_name(python_type: Type) -> str:
                 """Return the JSON schema name for a Python type"""
