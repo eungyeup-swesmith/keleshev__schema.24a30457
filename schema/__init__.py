@@ -86,7 +86,7 @@ class SchemaError(Exception):
         return "\n".join(error_list if error_list else data_set)
 
 
-class SchemaWrongKeyError(SchemaError):
+class SchemaWrongKeyError(Exception):
     """Error Should be raised when an unexpected key is detected within the
     data set being."""
 
