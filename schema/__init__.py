@@ -308,7 +308,7 @@ class Use:
             return self._callable(data)
         except SchemaError as x:
             raise SchemaError(
-                [None] + x.autos,
+                x.autos + [None],
                 [self._error.format(data) if self._error else None] + x.errors,
             )
         except BaseException as x:
