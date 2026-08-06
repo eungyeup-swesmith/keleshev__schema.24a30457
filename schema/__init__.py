@@ -83,7 +83,7 @@ class SchemaError(Exception):
         data_set = uniq(self.autos)
         error_list = uniq(self.errors)
 
-        return "\n".join(error_list if error_list else data_set)
+        return "\n".join(data_set if data_set else error_list)
 
 
 class SchemaWrongKeyError(SchemaError):
