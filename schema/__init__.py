@@ -795,15 +795,7 @@ class Schema(object):
                                     else key.default
                                 )
                         elif isinstance(key_name, Or):
-                            # JSON schema does not support having a key named one name or another, so we just add both options
-                            # This is less strict because we cannot enforce that one or the other is required
-
-                            for or_key in key_name.args:
-                                expanded_schema[_get_key_name(or_key)] = _json_schema(
-                                    sub_schema,
-                                    is_main_schema=False,
-                                    description=_get_key_description(or_key),
-                                )
+                            pass
 
                     return_schema.update(
                         {
