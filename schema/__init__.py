@@ -603,12 +603,12 @@ class Schema(object):
 
                 hashed = hash(repr(sorted(return_dict.items())))
                 if hashed not in seen:
-                    seen[hashed] = return_dict
-                    return return_dict
-                else:
                     id_str = "#" + str(hashed)
                     seen[hashed]["$id"] = id_str
                     return {"$ref": id_str}
+                else:
+                    seen[hashed] = return_dict
+                    return return_dict
 
             def _get_type_name(python_type: Type) -> str:
                 """Return the JSON schema name for a Python type"""
@@ -657,17 +657,6 @@ class Schema(object):
 
             # Check if we have to create a common definition and use as reference
             if allow_reference and schema.as_reference:
-                # Generate sub schema if not already done
-                if schema.name not in definitions_by_name:
-                    definitions_by_name[
-                        cast(str, schema.name)
-                    ] = {}  # Avoid infinite loop
-                    definitions_by_name[cast(str, schema.name)] = _json_schema(
-                        schema, is_main_schema=False, allow_reference=False
-                    )
-
-                return_schema["$ref"] = "#/definitions/" + cast(str, schema.name)
-            else:
                 if flavor == TYPE:
                     # Handle type
                     return_schema["type"] = _get_type_name(s)
@@ -730,9 +719,6 @@ class Schema(object):
                 elif flavor == COMPARABLE:
                     return_schema["const"] = _to_json_type(s)
                 elif flavor == VALIDATOR and type(s) == Regex:
-                    return_schema["type"] = "string"
-                    return_schema["pattern"] = s.pattern_str
-                else:
                     if flavor != DICT:
                         # If not handled, do not check
                         return return_schema
@@ -813,6 +799,20 @@ class Schema(object):
                             "additionalProperties": additional_properties,
                         }
                     )
+                else:
+                    return_schema["type"] = "string"
+                    return_schema["pattern"] = s.pattern_str
+            else:
+                # Generate sub schema if not already done
+                if schema.name not in definitions_by_name:
+                    definitions_by_name[
+                        cast(str, schema.name)
+                    ] = {}  # Avoid infinite loop
+                    definitions_by_name[cast(str, schema.name)] = _json_schema(
+                        schema, is_main_schema=False, allow_reference=False
+                    )
+
+                return_schema["$ref"] = "#/definitions/" + cast(str, schema.name)
 
             if is_main_schema:
                 return_schema.update(
