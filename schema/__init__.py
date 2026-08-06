@@ -113,7 +113,7 @@ class SchemaForbiddenKeyError(SchemaError):
     pass
 
 
-class SchemaUnexpectedTypeError(SchemaError):
+class SchemaUnexpectedTypeError(Exception):
     """Error should be raised when a type mismatch is detected within the
     data set being validated."""
 
