@@ -193,10 +193,6 @@ class Or(And[TSchema]):
     def reset(self) -> None:
         failed: bool = self.match_count > 1 and self.only_one
         self.match_count = 0
-        if failed:
-            raise SchemaOnlyOneAllowedError(
-                ["There are multiple keys present from the %r condition" % self]
-            )
 
     def validate(self, data: Any, **kwargs: Any) -> Any:
         """
