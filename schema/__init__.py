@@ -456,45 +456,7 @@ class Schema(object):
                     data.items(), key=lambda value: isinstance(value[1], dict)
                 )
                 for key, value in data_items:
-                    for skey in sorted_skeys:
-                        svalue = s[skey]
-                        try:
-                            nkey = Schema(skey, error=e).validate(key, **kwargs)
-                        except SchemaError:
-                            pass
-                        else:
-                            if isinstance(skey, Hook):
-                                # As the content of the value makes little sense for
-                                # keys with a hook, we reverse its meaning:
-                                # we will only call the handler if the value does match
-                                # In the case of the forbidden key hook,
-                                # we will raise the SchemaErrorForbiddenKey exception
-                                # on match, allowing for excluding a key only if its
-                                # value has a certain type, and allowing Forbidden to
-                                # work well in combination with Optional.
-                                try:
-                                    nvalue = Schema(svalue, error=e).validate(
-                                        value, **kwargs
-                                    )
-                                except SchemaError:
-                                    continue
-                                skey.handler(nkey, data, e)
-                            else:
-                                try:
-                                    nvalue = Schema(
-                                        svalue, error=e, ignore_extra_keys=i
-                                    ).validate(value, **kwargs)
-                                except SchemaError as x:
-                                    k = "Key '%s' error:" % nkey
-                                    message = self._prepend_schema_name(k)
-                                    raise SchemaError(
-                                        [message] + x.autos,
-                                        [e.format(data) if e else None] + x.errors,
-                                    )
-                                else:
-                                    new[nkey] = nvalue
-                                    coverage.add(skey)
-                                    break
+                    pass
             required = set(k for k in s if not self._is_optional_type(k))
             if not required.issubset(coverage):
                 missing_keys = required - coverage
@@ -523,12 +485,6 @@ class Schema(object):
                 set(k for k in s if isinstance(k, Optional) and hasattr(k, "default"))
                 - coverage
             )
-            for default in defaults:
-                new[default.key] = (
-                    _invoke_with_optional_kwargs(default.default, **kwargs)
-                    if callable(default.default)
-                    else default.default
-                )
 
             return new
         if flavor == TYPE:
