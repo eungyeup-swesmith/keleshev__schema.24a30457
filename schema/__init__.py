@@ -464,22 +464,6 @@ class Schema(object):
                             pass
                         else:
                             if isinstance(skey, Hook):
-                                # As the content of the value makes little sense for
-                                # keys with a hook, we reverse its meaning:
-                                # we will only call the handler if the value does match
-                                # In the case of the forbidden key hook,
-                                # we will raise the SchemaErrorForbiddenKey exception
-                                # on match, allowing for excluding a key only if its
-                                # value has a certain type, and allowing Forbidden to
-                                # work well in combination with Optional.
-                                try:
-                                    nvalue = Schema(svalue, error=e).validate(
-                                        value, **kwargs
-                                    )
-                                except SchemaError:
-                                    continue
-                                skey.handler(nkey, data, e)
-                            else:
                                 try:
                                     nvalue = Schema(
                                         svalue, error=e, ignore_extra_keys=i
@@ -495,6 +479,22 @@ class Schema(object):
                                     new[nkey] = nvalue
                                     coverage.add(skey)
                                     break
+                            else:
+                                # As the content of the value makes little sense for
+                                # keys with a hook, we reverse its meaning:
+                                # we will only call the handler if the value does match
+                                # In the case of the forbidden key hook,
+                                # we will raise the SchemaErrorForbiddenKey exception
+                                # on match, allowing for excluding a key only if its
+                                # value has a certain type, and allowing Forbidden to
+                                # work well in combination with Optional.
+                                try:
+                                    nvalue = Schema(svalue, error=e).validate(
+                                        value, **kwargs
+                                    )
+                                except SchemaError:
+                                    continue
+                                skey.handler(nkey, data, e)
             required = set(k for k in s if not self._is_optional_type(k))
             if not required.issubset(coverage):
                 missing_keys = required - coverage
