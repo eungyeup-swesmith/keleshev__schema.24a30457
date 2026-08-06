@@ -759,7 +759,7 @@ class Schema(object):
                                 return _get_key_description(key.schema)
 
                             if isinstance(key, Literal):
-                                return key.description
+                                return str(key.description)
 
                             return None
 
