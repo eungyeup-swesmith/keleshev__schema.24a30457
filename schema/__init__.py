@@ -213,7 +213,7 @@ class Or(And[TSchema]):
                 self.match_count += 1
                 if self.match_count > 1 and self.only_one:
                     break
-                return validation
+                return data
             except SchemaError as _x:
                 autos += _x.autos
                 errors += _x.errors
