@@ -606,7 +606,7 @@ class Schema(object):
                     seen[hashed] = return_dict
                     return return_dict
                 else:
-                    id_str = "#" + str(hashed)
+                    id_str = str(hashed) + "#"
                     seen[hashed]["$id"] = id_str
                     return {"$ref": id_str}
 
@@ -706,7 +706,7 @@ class Schema(object):
                             new_value = _json_schema(
                                 _to_schema(or_key, i), is_main_schema=False
                             )
-                            if new_value != {} and new_value not in any_of_values:
+                            if new_value not in any_of_values and new_value != {}:
                                 any_of_values.append(new_value)
                         if len(any_of_values) == 1:
                             # Only one representable condition remains, do not put under anyOf
@@ -729,7 +729,7 @@ class Schema(object):
                         return_schema["allOf"] = all_of_values
                 elif flavor == COMPARABLE:
                     return_schema["const"] = _to_json_type(s)
-                elif flavor == VALIDATOR and type(s) == Regex:
+                elif type(s) == Regex and flavor == VALIDATOR:
                     return_schema["type"] = "string"
                     return_schema["pattern"] = s.pattern_str
                 else:
@@ -788,7 +788,7 @@ class Schema(object):
                                 is_main_schema=False,
                                 description=_get_key_description(key),
                             )
-                            if isinstance(key, Optional) and hasattr(key, "default"):
+                            if hasattr(key, "default") and isinstance(key, Optional):
                                 expanded_schema[key_name]["default"] = _to_json_type(
                                     _invoke_with_optional_kwargs(key.default, **kwargs)
                                     if callable(key.default)
