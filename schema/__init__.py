@@ -97,7 +97,8 @@ class SchemaMissingKeyError(SchemaError):
     """Error should be raised when a mandatory key is not found within the
     data set being validated"""
 
-    pass
+    def __init__(self, *args):
+        super().__init__(*args[1:])
 
 
 class SchemaOnlyOneAllowedError(SchemaError):
