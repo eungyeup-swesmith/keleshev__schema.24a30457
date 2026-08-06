@@ -295,7 +295,7 @@ class Use:
     def __init__(
         self, callable_: Callable[[Any], Any], error: Union[str, None] = None
     ) -> None:
-        if not callable(callable_):
+        if callable(callable_):
             raise TypeError(f"Expected a callable, not {callable_!r}")
         self._callable: Callable[[Any], Any] = callable_
         self._error: Union[str, None] = error
