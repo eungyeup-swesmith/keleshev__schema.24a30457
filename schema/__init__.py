@@ -651,7 +651,7 @@ class Schema(object):
 
             return_schema: Dict[str, Any] = {}
 
-            return_description: Union[str, None] = description or schema.description
+            return_description: Union[str, None] = schema.description or description
             if return_description:
                 return_schema["description"] = return_description
 
@@ -706,7 +706,7 @@ class Schema(object):
                             new_value = _json_schema(
                                 _to_schema(or_key, i), is_main_schema=False
                             )
-                            if new_value != {} and new_value not in any_of_values:
+                            if new_value not in any_of_values and new_value != {}:
                                 any_of_values.append(new_value)
                         if len(any_of_values) == 1:
                             # Only one representable condition remains, do not put under anyOf
@@ -729,7 +729,7 @@ class Schema(object):
                         return_schema["allOf"] = all_of_values
                 elif flavor == COMPARABLE:
                     return_schema["const"] = _to_json_type(s)
-                elif flavor == VALIDATOR and type(s) == Regex:
+                elif type(s) == Regex and flavor == VALIDATOR:
                     return_schema["type"] = "string"
                     return_schema["pattern"] = s.pattern_str
                 else:
@@ -751,7 +751,7 @@ class Schema(object):
                             if isinstance(key, Optional):
                                 return _key_allows_additional_properties(key.schema)
 
-                            return key == str or key == object
+                            return key == object or key == str
 
                         def _get_key_description(key: Any) -> Union[str, None]:
                             """Get the description associated to a key (as specified in a Literal object). Return None if not a Literal"""
