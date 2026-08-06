@@ -426,7 +426,6 @@ class Schema(object):
         return message
 
     def validate(self, data: Any, **kwargs: Dict[str, Any]) -> Any:
-        Schema = self.__class__
         s: Any = self._schema
         e: Union[str, None] = self._error
         i: bool = self._ignore_extra_keys
@@ -451,10 +450,6 @@ class Schema(object):
                     exitstack.callback(skey.reset)
 
             with exitstack:
-                # Evaluate dictionaries last
-                data_items = sorted(
-                    data.items(), key=lambda value: isinstance(value[1], dict)
-                )
                 for key, value in data_items:
                     for skey in sorted_skeys:
                         svalue = s[skey]
@@ -473,9 +468,7 @@ class Schema(object):
                                 # value has a certain type, and allowing Forbidden to
                                 # work well in combination with Optional.
                                 try:
-                                    nvalue = Schema(svalue, error=e).validate(
-                                        value, **kwargs
-                                    )
+                                    pass
                                 except SchemaError:
                                     continue
                                 skey.handler(nkey, data, e)
@@ -505,10 +498,8 @@ class Schema(object):
                     _plural_s(missing_keys),
                     s_missing_keys,
                 )
-                message = self._prepend_schema_name(message)
                 raise SchemaMissingKeyError(message, e.format(data) if e else None)
             if not self._ignore_extra_keys and (len(new) != len(data)):
-                wrong_keys = set(data.keys()) - set(new.keys())
                 s_wrong_keys = ", ".join(repr(k) for k in sorted(wrong_keys, key=repr))
                 message = "Wrong key%s %s in %r" % (
                     _plural_s(wrong_keys),
@@ -547,7 +538,6 @@ class Schema(object):
                 )
             except BaseException as x:
                 message = "%r.validate(%r) raised %r" % (s, data, x)
-                message = self._prepend_schema_name(message)
                 raise SchemaError(message, e.format(data) if e else None)
         if flavor == CALLABLE:
             f = _callable_str(s)
@@ -559,8 +549,6 @@ class Schema(object):
                     [None] + x.autos, [e.format(data) if e else None] + x.errors
                 )
             except BaseException as x:
-                message = "%s(%r) raised %r" % (f, data, x)
-                message = self._prepend_schema_name(message)
                 raise SchemaError(message, e.format(data) if e else None)
             message = "%s(%r) should evaluate to True" % (f, data)
             message = self._prepend_schema_name(message)
@@ -569,7 +557,6 @@ class Schema(object):
             return data
         else:
             message = "%r does not match %r" % (s, data)
-            message = self._prepend_schema_name(message)
             raise SchemaError(message, e.format(data) if e else None)
 
     def json_schema(
