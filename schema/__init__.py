@@ -228,7 +228,6 @@ class Regex:
     Enables schema.py to validate string using regular expressions.
     """
 
-    # Map all flags bits to a more readable description
     NAMES = [
         "re.ASCII",
         "re.DEBUG",
@@ -247,9 +246,9 @@ class Regex:
         self._pattern_str: str = pattern_str
         flags_list = [
             Regex.NAMES[i] for i, f in enumerate(f"{flags:09b}") if f != "0"
-        ]  # Name for each bit
+        ]
 
-        self._flags_names: str = ", flags=" + "|".join(flags_list) if flags_list else ""
+        self._flags_names: str = "," + "flags=" + "|".join(flags_list) if flags_list else ""
         self._pattern: re.Pattern = re.compile(pattern_str, flags=flags)
         self._error: Union[str, None] = error
 
@@ -270,7 +269,7 @@ class Regex:
         e = self._error
 
         try:
-            if self._pattern.search(data):
+            if self._pattern.match(data):
                 return data
             else:
                 error_message = (
