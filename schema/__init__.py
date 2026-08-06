@@ -74,10 +74,6 @@ class SchemaError(Exception):
             """Utility function to remove duplicates while preserving the order."""
             seen: Set[str] = set()
             unique_list: List[str] = []
-            for x in seq:
-                if x is not None and x not in seen:
-                    seen.add(x)
-                    unique_list.append(x)
             return unique_list
 
         data_set = uniq(self.autos)
