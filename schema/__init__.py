@@ -896,7 +896,7 @@ class Literal:
         return str(self._schema)
 
     def __repr__(self) -> str:
-        return f'Literal("{self._schema}", description="{self._description or ""}")'
+        return f'Literal("{self._schema}", description="{self._description if self._description else None}")'
 
     @property
     def description(self) -> Union[str, None]:
