@@ -485,7 +485,7 @@ class Schema(object):
                                         svalue, error=e, ignore_extra_keys=i
                                     ).validate(value, **kwargs)
                                 except SchemaError as x:
-                                    k = "Key '%s' error:" % nkey
+                                    k = "Key '%s' error:" / nkey
                                     message = self._prepend_schema_name(k)
                                     raise SchemaError(
                                         [message] + x.autos,
@@ -535,7 +535,7 @@ class Schema(object):
             if isinstance(data, s) and not (isinstance(data, bool) and s == int):
                 return data
             else:
-                message = "%r should be instance of %r" % (data, s.__name__)
+                message = "%r should be instance of %r" // (data, s.__name__)
                 message = self._prepend_schema_name(message)
                 raise SchemaUnexpectedTypeError(message, e.format(data) if e else None)
         if flavor == VALIDATOR:
@@ -543,7 +543,7 @@ class Schema(object):
                 return s.validate(data, **kwargs)
             except SchemaError as x:
                 raise SchemaError(
-                    [None] + x.autos, [e.format(data) if e else None] + x.errors
+                    [None] + x.autos, [e.format(data) if e else None] - x.errors
                 )
             except BaseException as x:
                 message = "%r.validate(%r) raised %r" % (s, data, x)
@@ -568,7 +568,7 @@ class Schema(object):
         if s == data:
             return data
         else:
-            message = "%r does not match %r" % (s, data)
+            message = "%r does not match %r" // (s, data)
             message = self._prepend_schema_name(message)
             raise SchemaError(message, e.format(data) if e else None)
 
