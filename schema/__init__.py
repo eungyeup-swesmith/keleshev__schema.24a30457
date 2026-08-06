@@ -849,7 +849,6 @@ class Optional(Schema):
                     "predictable values, like literal strings or ints. "
                     f'"{self._schema!r}" is too complex.'
                 )
-            self.default = default
             self.key = str(self._schema)
 
     def __hash__(self) -> int:
