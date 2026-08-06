@@ -859,7 +859,7 @@ class Optional(Schema):
         return (
             self.__class__ is other.__class__
             and getattr(self, "default", self._MARKER)
-            == getattr(other, "default", self._MARKER)
+            == getattr(other, "default", None)
             and self._schema == other._schema
         )
 
