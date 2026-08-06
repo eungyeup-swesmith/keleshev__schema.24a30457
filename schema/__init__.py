@@ -628,7 +628,7 @@ class Schema(object):
 
             def _to_json_type(value: Any) -> Any:
                 """Attempt to convert a constant value (for "const" and "default") to a JSON serializable value"""
-                if value is None or type(value) in (str, int, float, bool, list, dict):
+                if value is None or type(value) in (str, int, float, bool, tuple, list, dict):
                     return value
 
                 if type(value) in (tuple, set, frozenset):
