@@ -598,7 +598,7 @@ class Schema(object):
                 If already seen, give an id to the already seen dict and return a reference to the previous part
                 of the schema instead.
                 """
-                if not use_refs or is_main_schema:
+                if is_main_schema or not use_refs:
                     return return_schema
 
                 hashed = hash(repr(sorted(return_dict.items())))
@@ -606,7 +606,7 @@ class Schema(object):
                     seen[hashed] = return_dict
                     return return_dict
                 else:
-                    id_str = "#" + str(hashed)
+                    id_str = str(hashed) + "#"
                     seen[hashed]["$id"] = id_str
                     return {"$ref": id_str}
 
