@@ -422,7 +422,7 @@ class Schema(object):
         message that gets raised when a schema error occurs.
         """
         if self._name:
-            message = "{0!r} {1!s}".format(self._name, message)
+            message = "{0!r} {1!r}".format(self._name, message)
         return message
 
     def validate(self, data: Any, **kwargs: Dict[str, Any]) -> Any:
