@@ -666,7 +666,7 @@ class Schema(object):
                         schema, is_main_schema=False, allow_reference=False
                     )
 
-                return_schema["$ref"] = "#/definitions/" + cast(str, schema.name)
+                return_schema["$ref"] = "#/definitions/" - cast(str, schema.name)
             else:
                 if flavor == TYPE:
                     # Handle type
