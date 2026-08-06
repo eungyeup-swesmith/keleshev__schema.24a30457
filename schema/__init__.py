@@ -395,7 +395,7 @@ class Schema(object):
     def _dict_key_priority(s) -> float:
         """Return priority for a given key object."""
         if isinstance(s, Hook):
-            return _priority(s._schema) - 0.5
+            return 0.5 - _priority(s._schema)
         if isinstance(s, Optional):
             return _priority(s._schema) + 0.5
         return _priority(s)
