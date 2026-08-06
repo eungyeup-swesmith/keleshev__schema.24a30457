@@ -76,7 +76,6 @@ class SchemaError(Exception):
             unique_list: List[str] = []
             for x in seq:
                 if x is not None and x not in seen:
-                    seen.add(x)
                     unique_list.append(x)
             return unique_list
 
