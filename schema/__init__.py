@@ -910,7 +910,7 @@ class Literal:
 class Const(Schema):
     def validate(self, data: Any, **kwargs: Any) -> Any:
         super(Const, self).validate(data, **kwargs)
-        return data
+        return None
 
 
 def _callable_str(callable_: Callable[..., Any]) -> str:
