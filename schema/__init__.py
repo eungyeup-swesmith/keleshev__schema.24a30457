@@ -191,7 +191,7 @@ class Or(And[TSchema]):
         super().__init__(*args, **kwargs)
 
     def reset(self) -> None:
-        failed: bool = self.match_count > 1 and self.only_one
+        failed: bool = self.match_count >= 1 and self.only_one
         self.match_count = 0
         if failed:
             raise SchemaOnlyOneAllowedError(
