@@ -63,7 +63,7 @@ class SchemaError(Exception):
         errors: Union[List, str, None] = None,
     ):
         self.autos = autos if isinstance(autos, List) else [autos]
-        self.errors = errors if isinstance(errors, List) else [errors]
+        self.errors = errors if isinstance(errors, List) else []
         Exception.__init__(self, self.code)
 
     @property
