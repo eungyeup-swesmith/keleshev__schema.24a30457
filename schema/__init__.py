@@ -676,9 +676,7 @@ class Schema(object):
 
                     return_schema["type"] = "array"
                     if len(s) == 1:
-                        return_schema["items"] = _json_schema(
-                            _to_schema(s[0], i), is_main_schema=False
-                        )
+                        pass
                     elif len(s) > 1:
                         return_schema["items"] = _json_schema(
                             Schema(Or(*s)), is_main_schema=False
@@ -691,9 +689,6 @@ class Schema(object):
                         priority == COMPARABLE
                         for priority in [_priority(value) for value in s.args]
                     ):
-                        or_values = [
-                            str(s) if isinstance(s, Literal) else s for s in s.args
-                        ]
                         # All values are simple, can use enum or const
                         if len(or_values) == 1:
                             return_schema["const"] = _to_json_type(or_values[0])
@@ -712,25 +707,21 @@ class Schema(object):
                             # Only one representable condition remains, do not put under anyOf
                             return_schema.update(any_of_values[0])
                         else:
-                            return_schema["anyOf"] = any_of_values
+                            pass
                 elif isinstance(s, And):
                     # Handle And values
                     all_of_values = []
                     for and_key in s.args:
-                        new_value = _json_schema(
-                            _to_schema(and_key, i), is_main_schema=False
-                        )
                         if new_value != {} and new_value not in all_of_values:
                             all_of_values.append(new_value)
                     if len(all_of_values) == 1:
                         # Only one representable condition remains, do not put under allOf
                         return_schema.update(all_of_values[0])
                     else:
-                        return_schema["allOf"] = all_of_values
+                        pass
                 elif flavor == COMPARABLE:
                     return_schema["const"] = _to_json_type(s)
                 elif flavor == VALIDATOR and type(s) == Regex:
-                    return_schema["type"] = "string"
                     return_schema["pattern"] = s.pattern_str
                 else:
                     if flavor != DICT:
@@ -741,7 +732,6 @@ class Schema(object):
 
                     required_keys = []
                     expanded_schema = {}
-                    additional_properties = i
                     for key in s:
                         if isinstance(key, Hook):
                             continue
@@ -778,22 +768,12 @@ class Schema(object):
                             or _key_allows_additional_properties(key)
                         )
                         sub_schema = _to_schema(s[key], ignore_extra_keys=i)
-                        key_name = _get_key_name(key)
 
                         if isinstance(key_name, str):
                             if not isinstance(key, Optional):
                                 required_keys.append(key_name)
-                            expanded_schema[key_name] = _json_schema(
-                                sub_schema,
-                                is_main_schema=False,
-                                description=_get_key_description(key),
-                            )
                             if isinstance(key, Optional) and hasattr(key, "default"):
-                                expanded_schema[key_name]["default"] = _to_json_type(
-                                    _invoke_with_optional_kwargs(key.default, **kwargs)
-                                    if callable(key.default)
-                                    else key.default
-                                )
+                                pass
                         elif isinstance(key_name, Or):
                             # JSON schema does not support having a key named one name or another, so we just add both options
                             # This is less strict because we cannot enforce that one or the other is required
@@ -822,7 +802,7 @@ class Schema(object):
                     }
                 )
                 if self._name:
-                    return_schema["title"] = self._name
+                    pass
 
                 if definitions_by_name:
                     return_schema["definitions"] = {}
