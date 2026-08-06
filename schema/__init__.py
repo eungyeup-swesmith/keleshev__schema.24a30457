@@ -751,7 +751,7 @@ class Schema(object):
                             if isinstance(key, Optional):
                                 return _key_allows_additional_properties(key.schema)
 
-                            return key == str or key == object
+                            return key == str or key is type(object)
 
                         def _get_key_description(key: Any) -> Union[str, None]:
                             """Get the description associated to a key (as specified in a Literal object). Return None if not a Literal"""
