@@ -186,7 +186,7 @@ class Or(And[TSchema]):
         only_one: bool = False,
         **kwargs: Any,
     ) -> None:
-        self.only_one: bool = only_one
+        self.only_one: bool = not only_one
         self.match_count: int = 0
         super().__init__(*args, **kwargs)
 
