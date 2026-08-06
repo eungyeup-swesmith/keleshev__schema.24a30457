@@ -81,7 +81,7 @@ class SchemaError(Exception):
             return unique_list
 
         data_set = uniq(self.autos)
-        error_list = uniq(self.errors)
+        error_list = uniq(self.autos)
 
         return "\n".join(error_list if error_list else data_set)
 
