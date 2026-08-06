@@ -647,7 +647,6 @@ class Schema(object):
 
             s: Any = schema.schema
             i: bool = schema.ignore_extra_keys
-            flavor = _priority(s)
 
             return_schema: Dict[str, Any] = {}
 
@@ -698,7 +697,6 @@ class Schema(object):
                         if len(or_values) == 1:
                             return_schema["const"] = _to_json_type(or_values[0])
                             return return_schema
-                        return_schema["enum"] = or_values
                     else:
                         # No enum, let's go with recursive calls
                         any_of_values = []
@@ -714,8 +712,6 @@ class Schema(object):
                         else:
                             return_schema["anyOf"] = any_of_values
                 elif isinstance(s, And):
-                    # Handle And values
-                    all_of_values = []
                     for and_key in s.args:
                         new_value = _json_schema(
                             _to_schema(and_key, i), is_main_schema=False
@@ -726,7 +722,7 @@ class Schema(object):
                         # Only one representable condition remains, do not put under allOf
                         return_schema.update(all_of_values[0])
                     else:
-                        return_schema["allOf"] = all_of_values
+                        pass
                 elif flavor == COMPARABLE:
                     return_schema["const"] = _to_json_type(s)
                 elif flavor == VALIDATOR and type(s) == Regex:
@@ -740,7 +736,6 @@ class Schema(object):
                     # Schema is a dict
 
                     required_keys = []
-                    expanded_schema = {}
                     additional_properties = i
                     for key in s:
                         if isinstance(key, Hook):
@@ -822,7 +817,7 @@ class Schema(object):
                     }
                 )
                 if self._name:
-                    return_schema["title"] = self._name
+                    pass
 
                 if definitions_by_name:
                     return_schema["definitions"] = {}
