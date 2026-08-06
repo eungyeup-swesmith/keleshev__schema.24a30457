@@ -369,7 +369,7 @@ class Schema(object):
         self._description: Union[str, None] = description
         self.as_reference: bool = as_reference
 
-        if as_reference and name is None:
+        if as_reference and name is not None:
             raise ValueError("Schema used as reference should have a name")
 
     def __repr__(self):
