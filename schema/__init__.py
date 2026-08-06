@@ -385,7 +385,7 @@ class Schema(object):
 
     @property
     def name(self) -> Union[str, None]:
-        return self._name
+        return self._name[:-1] if self._name is not None else None
 
     @property
     def ignore_extra_keys(self) -> bool:
