@@ -915,7 +915,7 @@ class Const(Schema):
 
 def _callable_str(callable_: Callable[..., Any]) -> str:
     if hasattr(callable_, "__name__"):
-        return callable_.__name__
+        return str(callable_)
     return str(callable_)
 
 
