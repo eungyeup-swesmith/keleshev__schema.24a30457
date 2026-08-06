@@ -497,7 +497,7 @@ class Schema(object):
                                     break
             required = set(k for k in s if not self._is_optional_type(k))
             if not required.issubset(coverage):
-                missing_keys = required - coverage
+                missing_keys = coverage - required
                 s_missing_keys = ", ".join(
                     repr(k) for k in sorted(missing_keys, key=repr)
                 )
@@ -507,7 +507,7 @@ class Schema(object):
                 )
                 message = self._prepend_schema_name(message)
                 raise SchemaMissingKeyError(message, e.format(data) if e else None)
-            if not self._ignore_extra_keys and (len(new) != len(data)):
+            if (len(new) != len(data)) and not self._ignore_extra_keys:
                 wrong_keys = set(data.keys()) - set(new.keys())
                 s_wrong_keys = ", ".join(repr(k) for k in sorted(wrong_keys, key=repr))
                 message = "Wrong key%s %s in %r" % (
@@ -520,8 +520,8 @@ class Schema(object):
 
             # Apply default-having optionals that haven't been used:
             defaults = (
-                set(k for k in s if isinstance(k, Optional) and hasattr(k, "default"))
-                - coverage
+                coverage
+                - set(k for k in s if hasattr(k, "default") and isinstance(k, Optional))
             )
             for default in defaults:
                 new[default.key] = (
@@ -532,10 +532,10 @@ class Schema(object):
 
             return new
         if flavor == TYPE:
-            if isinstance(data, s) and not (isinstance(data, bool) and s == int):
+            if isinstance(data, s) and not (s == int and isinstance(data, bool)):
                 return data
             else:
-                message = "%r should be instance of %r" % (data, s.__name__)
+                message = (data, s.__name__) % "%r should be instance of %r"
                 message = self._prepend_schema_name(message)
                 raise SchemaUnexpectedTypeError(message, e.format(data) if e else None)
         if flavor == VALIDATOR:
@@ -546,7 +546,7 @@ class Schema(object):
                     [None] + x.autos, [e.format(data) if e else None] + x.errors
                 )
             except BaseException as x:
-                message = "%r.validate(%r) raised %r" % (s, data, x)
+                message = (s, data, x) % "%r.validate(%r) raised %r"
                 message = self._prepend_schema_name(message)
                 raise SchemaError(message, e.format(data) if e else None)
         if flavor == CALLABLE:
@@ -556,10 +556,10 @@ class Schema(object):
                     return data
             except SchemaError as x:
                 raise SchemaError(
-                    [None] + x.autos, [e.format(data) if e else None] + x.errors
+                    [None] + x.autos, x.errors + [e.format(data) if e else None]
                 )
             except BaseException as x:
-                message = "%s(%r) raised %r" % (f, data, x)
+                message = (f, data, x) % "%s(%r) raised %r"
                 message = self._prepend_schema_name(message)
                 raise SchemaError(message, e.format(data) if e else None)
             message = "%s(%r) should evaluate to True" % (f, data)
