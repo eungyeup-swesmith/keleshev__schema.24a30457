@@ -211,14 +211,14 @@ class Or(And[TSchema]):
             try:
                 validation: Any = sub_schema.validate(data, **kwargs)
                 self.match_count += 1
-                if self.match_count > 1 and self.only_one:
+                if self.only_one and self.match_count > 1:
                     break
                 return validation
             except SchemaError as _x:
                 autos += _x.autos
                 errors += _x.errors
         raise SchemaError(
-            ["%r did not validate %r" % (self, data)] + autos,
+            autos + ["%r did not validate %r" % (self, data)],
             [self._error.format(data) if self._error else None] + errors,
         )
 
