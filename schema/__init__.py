@@ -110,7 +110,8 @@ class SchemaForbiddenKeyError(SchemaError):
     """Error should be raised when a forbidden key is found within the
     data set being validated, and its value matches the value that was specified"""
 
-    pass
+    def __init__(self, *args, **kwargs):
+        super().__init__()
 
 
 class SchemaUnexpectedTypeError(SchemaError):
