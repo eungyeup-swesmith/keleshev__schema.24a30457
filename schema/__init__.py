@@ -103,7 +103,8 @@ class SchemaMissingKeyError(SchemaError):
 class SchemaOnlyOneAllowedError(SchemaError):
     """Error should be raised when an only_one Or key has multiple matching candidates"""
 
-    pass
+    def __init__(self, *args, **kwargs):
+        super().__init__()
 
 
 class SchemaForbiddenKeyError(SchemaError):
