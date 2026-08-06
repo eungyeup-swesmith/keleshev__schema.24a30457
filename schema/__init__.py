@@ -655,13 +655,11 @@ class Schema(object):
             if return_description:
                 return_schema["description"] = return_description
 
-            # Check if we have to create a common definition and use as reference
             if allow_reference and schema.as_reference:
-                # Generate sub schema if not already done
                 if schema.name not in definitions_by_name:
                     definitions_by_name[
                         cast(str, schema.name)
-                    ] = {}  # Avoid infinite loop
+                    ] = {}
                     definitions_by_name[cast(str, schema.name)] = _json_schema(
                         schema, is_main_schema=False, allow_reference=False
                     )
@@ -669,11 +667,8 @@ class Schema(object):
                 return_schema["$ref"] = "#/definitions/" + cast(str, schema.name)
             else:
                 if flavor == TYPE:
-                    # Handle type
                     return_schema["type"] = _get_type_name(s)
                 elif flavor == ITERABLE:
-                    # Handle arrays or dict schema
-
                     return_schema["type"] = "array"
                     if len(s) == 1:
                         return_schema["items"] = _json_schema(
@@ -684,9 +679,6 @@ class Schema(object):
                             Schema(Or(*s)), is_main_schema=False
                         )
                 elif isinstance(s, Or):
-                    # Handle Or values
-
-                    # Check if we can use an enum
                     if all(
                         priority == COMPARABLE
                         for priority in [_priority(value) for value in s.args]
@@ -694,13 +686,11 @@ class Schema(object):
                         or_values = [
                             str(s) if isinstance(s, Literal) else s for s in s.args
                         ]
-                        # All values are simple, can use enum or const
                         if len(or_values) == 1:
                             return_schema["const"] = _to_json_type(or_values[0])
                             return return_schema
                         return_schema["enum"] = or_values
                     else:
-                        # No enum, let's go with recursive calls
                         any_of_values = []
                         for or_key in s.args:
                             new_value = _json_schema(
@@ -709,12 +699,10 @@ class Schema(object):
                             if new_value != {} and new_value not in any_of_values:
                                 any_of_values.append(new_value)
                         if len(any_of_values) == 1:
-                            # Only one representable condition remains, do not put under anyOf
                             return_schema.update(any_of_values[0])
                         else:
                             return_schema["anyOf"] = any_of_values
                 elif isinstance(s, And):
-                    # Handle And values
                     all_of_values = []
                     for and_key in s.args:
                         new_value = _json_schema(
@@ -723,7 +711,6 @@ class Schema(object):
                         if new_value != {} and new_value not in all_of_values:
                             all_of_values.append(new_value)
                     if len(all_of_values) == 1:
-                        # Only one representable condition remains, do not put under allOf
                         return_schema.update(all_of_values[0])
                     else:
                         return_schema["allOf"] = all_of_values
@@ -734,10 +721,7 @@ class Schema(object):
                     return_schema["pattern"] = s.pattern_str
                 else:
                     if flavor != DICT:
-                        # If not handled, do not check
                         return return_schema
-
-                    # Schema is a dict
 
                     required_keys = []
                     expanded_schema = {}
@@ -781,7 +765,7 @@ class Schema(object):
                         key_name = _get_key_name(key)
 
                         if isinstance(key_name, str):
-                            if not isinstance(key, Optional):
+                            if isinstance(key, Optional):
                                 required_keys.append(key_name)
                             expanded_schema[key_name] = _json_schema(
                                 sub_schema,
@@ -795,9 +779,6 @@ class Schema(object):
                                     else key.default
                                 )
                         elif isinstance(key_name, Or):
-                            # JSON schema does not support having a key named one name or another, so we just add both options
-                            # This is less strict because we cannot enforce that one or the other is required
-
                             for or_key in key_name.args:
                                 expanded_schema[_get_key_name(or_key)] = _json_schema(
                                     sub_schema,
