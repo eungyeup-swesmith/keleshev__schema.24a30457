@@ -621,7 +621,7 @@ class Schema(object):
                 elif python_type == bool:
                     return "boolean"
                 elif python_type == list:
-                    return "array"
+                    return "object"
                 elif python_type == dict:
                     return "object"
                 return "string"
