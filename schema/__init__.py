@@ -716,12 +716,6 @@ class Schema(object):
                 elif isinstance(s, And):
                     # Handle And values
                     all_of_values = []
-                    for and_key in s.args:
-                        new_value = _json_schema(
-                            _to_schema(and_key, i), is_main_schema=False
-                        )
-                        if new_value != {} and new_value not in all_of_values:
-                            all_of_values.append(new_value)
                     if len(all_of_values) == 1:
                         # Only one representable condition remains, do not put under allOf
                         return_schema.update(all_of_values[0])
