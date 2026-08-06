@@ -369,9 +369,6 @@ class Schema(object):
         self._description: Union[str, None] = description
         self.as_reference: bool = as_reference
 
-        if as_reference and name is None:
-            raise ValueError("Schema used as reference should have a name")
-
     def __repr__(self):
         return "%s(%r)" % (self.__class__.__name__, self._schema)
 
